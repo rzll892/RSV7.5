@@ -1,0 +1,62 @@
+PANDUAN PAKET ANIMASI RIZ STUDIO (API versi 1)
+
+CARA PAKAI (untuk kamu)
+1. Buka Riz Studio, panel "📦 Paket Animasi".
+2. Tekan "Impor paket animasi (.js)" lalu pilih satu atau beberapa file paket.
+3. Adegan baru langsung muncul di daftar adegan (bertanda 📦), ikut di mood yang ditentukan paket,
+   dan ikut semua fitur yang sudah ada: penghayatan tokoh, tema, cuaca, kamera, teks, suara otomatis, ekspor MP4.
+4. Paket tersimpan di perangkat ini dan terpasang lagi setiap aplikasi dibuka. Hapus dengan tombol 🗑.
+5. Mengimpor paket dengan id yang sama akan menggantikan versi lama (cara memperbarui paket).
+Keamanan: paket adalah kode JavaScript. Impor hanya paket yang kamu terima dari sumber yang kamu percaya.
+
+FORMAT PAKET (untuk pembuat paket)
+File .js yang memanggil RizStudio.registerPack({...}). Bungkus dengan (function () { ... })();
+
+  RizStudio.registerPack({
+    id: 'nama-paket',            // huruf kecil, angka, tanda hubung (wajib, unik)
+    name: 'Nama Paket',          // tampil di daftar paket
+    version: '1.0',
+    requires: 1,                 // versi API minimal
+    scenes: [
+      {
+        id: 'namaAdegan',        // huruf dan angka, mulai huruf, unik di seluruh aplikasi
+        name: 'Nama Adegan',     // tampil di daftar adegan
+        desc: 'Deskripsi singkat',
+        audio: 'rain',           // opsional: rain | night | wind | water | drone (suara otomatis)
+        story: true,             // opsional, default true: ikut ditandai "Cerita" dan penghayatan tokoh penuh
+        feel: [[0, -0.5], [0.6, -0.7], [1, 0.3]],  // opsional: perasaan -1 (berat) .. +1 (lega) menurut waktu 0..1
+        sigh: [0.85],            // opsional: momen tarikan napas dalam (0..1)
+        moods: ['hollow', 'sendiri'],              // opsional: masuk ke mood ini
+        backdrop: 'none',        // opsional: 'none' (default, tanpa Latar Tambahan), 'indoor', atau 'auto'
+        render(w, h, theme, phase, normT) { ... }  // menggambar satu frame
+      }
+    ]
+  });
+
+Id mood: healing, hollow, midnight, stoic, cinta, berani, ikhlas, mulai, sendiri.
+
+ARGUMEN render
+  w, h     ukuran kanvas (piksel)
+  theme    warna tema: theme.inkPrimary, theme.accent, theme.bgTop, theme.bgMid, theme.bgBottom
+  phase    0..2π sepanjang durasi (untuk gerak berulang)
+  normT    0..1 sepanjang durasi (untuk alur cerita)
+
+ALAT YANG TERSEDIA (di objek RizStudio)
+  ctx, canvas                                 konteks gambar kanvas
+  clamp01, easeIO, seg(n,a,b), spring(t)      pewaktu: seg memberi 0..1 halus di antara a dan b
+  hash2(a,b,c), mulberry32(seed)              acak yang stabil (hasil sama tiap ekspor)
+  mixColor(a,b,t)                             campur dua warna
+  strokeLine(x1,y1,x2,y2), fillSoft(...)      goresan dan isian bergaya sketsa
+  drawBaseGradient(w,h,theme,phase)           latar dasar tema
+  setupLineScene(w,h,theme,normT,ratio)       siapkan adegan garis, kembalikan {tf, s, lw} (lalu wajib ctx.restore() di akhir)
+  drawGroundLine(cx,gy,s,halfWidth)           garis tanah
+  drawAtmosphericMotes(...)                   partikel debu halus
+  drawLineHuman(x,y,s,opts), facingHuman(x,y,s,dir,opts), walkPose(cycle,amp)
+                                               tokoh sketsa (napas, kedip, wajah otomatis dari penghayatan)
+  drawActFace, v7Poly(points, close)
+
+ATURAN
+  - Gambar hanya lewat ctx. Jangan menyentuh halaman (DOM) atau jaringan.
+  - Pakai hash2 atau mulberry32, bukan Math.random, supaya hasil ekspor stabil.
+  - Pasangkan setiap ctx.save() dengan ctx.restore(). Aplikasi menjaga keseimbangan bila ada yang terlewat.
+  - Bila render melempar kesalahan, aplikasi menggambar latar polos dan tetap berjalan.

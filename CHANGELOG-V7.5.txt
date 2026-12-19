@@ -1,0 +1,10 @@
+RIZ STUDIO V7.5 - TEMA YIN-YANG
+
+BARU: tema warna "Yin-Yang" (Tab Visual, daftar tema).
+- Layar terbelah: satu sisi putih, satu sisi hitam. Seluruh gambar (latar, adegan, teks, watermark) dibalik warnanya
+  di sisi yang dipilih, sehingga teks yang melewati garis belah otomatis berganti hitam/putih per huruf.
+- Kontrol (muncul saat tema Yin-Yang dipilih): Posisi Belah 15-85%, Bentuk Garis (tegak, mendatar, miring, lengkung S),
+  Garis belah bergerak pelan, Tukar sisi hitam-putih.
+- Berlaku untuk semua adegan (bawaan maupun paket) dan ikut terekam saat ekspor MP4.
+- Catatan: warna aksen tokoh ikut berbalik menjadi warna lawannya di sisi gelap.
+- Adegan, mood, dan fitur lain tidak berubah. Paket animasi V7.4 tetap kompatibel.
